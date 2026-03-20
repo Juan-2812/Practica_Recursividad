@@ -1,0 +1,153 @@
+Ejercicio 1 — Factorial: de recursión lineal a diseño consciente (20 puntos)
+1.Sin ejecutar el código, dibuje el árbol o la cadena de llamadas para factorial (5) e indique qué información queda pendiente en cada nivel de la pila. 
+factorial(5)
+    |
+    ── 5 * factorial(4)
+            |
+	    ── 4 * factorial(3)
+                    |
+		    ── 3 * factorial(2)
+                            |
+                            ── 2 * factorial(1)
+                                    |
+                                    ── 1 (caso base)
+ 
+2. Explique por qué esta función no genera un árbol ramificado como Fibonacci, sino una sola rama de profundidad n. 
+
+Porque aquí solo necesitamos resolver un subproblema más pequeño, no dos. Es como una cadena: para saber factorial(5) necesito factorial(4), y para ese necesito factorial(3)... pero nunca necesito dos resultados distintos en el mismo nivel. Fibonacci sí necesita dos, por eso se ramifica.
+
+3.Escriba la recurrencia temporal T(n) y justifique, sin usar frases vacías, por qué su complejidad temporal es lineal y su complejidad espacial también es lineal. 
+
+La recurrencia sería T(n) = T(n-1) + 1, con T(1)=1. Esto significa que cada llamada hace trabajo constante (la multiplicación) y luego llama a una instancia más pequeña. Si lo resolvemos, nos da T(n) = n, o sea O(n) tanto en tiempo como en espacio. En espacio es O(n) porque la pila guarda una entrada por cada llamada pendiente.
+
+4.Reescriba el algoritmo en una versión iterativa y compare formalmente qué costo desaparece al eliminar la recursión. 
+
+Lo que cambia es que el tiempo sigue siendo O(n) porque igual tenemos que multiplicar n números. Pero el espacio ya no es O(n) sino O(1), porque solo usamos una variable que vamos actualizando. Desaparece toda la memoria que usaba la pila.
+
+5. Diseñe una versión de recursividad de cola con acumulador y argumente por qué en Java sigue sin garantizarse una optimización real del stack. 
+
+Algunos lenguajes de programación optimizan la recursión de cola, reutilizando el marco de pila actual en lugar de crear uno nuevo. Sin embargo, en Java esto no está garantizado porque el lenguaje no implementa esta optimización de forma casual, por lo que cada llamada igual consume espacio en la pila y se mantiene el riesgo de desbordamiento.
+
+6. Explique en qué contexto práctico seguiría prefiriendo la versión recursiva, aun sabiendo que la iterativa usa menos memoria.
+
+Si el problema es pequeño (como n = 10 o n = 20) y quiero que el código se entienda rápido, usaría la recursiva. Por ejemplo, si estoy enseñando el concepto o si el programa no va a ejecutarse muchas veces. La diferencia en memoria no se nota con valores pequeños.
+
+Ejercicio 2 — Fibonacci: detectar el verdadero origen del costo (25 puntos)
+7. Construya manualmente el árbol de llamadas de fib(6). No se acepta solo el resultado final; debe marcar 
+cuáles subproblemas se repiten.
+
+fib(6) llama a fib(5) y fib(4)
+
+fib(5) llama a fib(4) y fib(3)
+
+fib(4) llama a fib(3) y fib(2)
+
+fib(3) llama a fib(2) y fib(1)
+
+fib(2) llama a fib(1) y fib(0)
+
+8. Explique por qué el costo de este algoritmo no crece por tener recursión, sino por recalcular 
+subproblemas ya resueltos.
+
+No es por la recursión en sí, sino porque estamos recalculando lo mismo muchas veces. Cada vez que llamamos a fib(4) se ejecuta todo su árbol otra vez, cuando ya lo habíamos calculado antes. Es una repetición innecesaria.
+
+
+9. Señale al menos tres llamadas redundantes dentro de su árbol y explique cómo esas repeticiones 
+empujan el tiempo hacia crecimiento exponencial.
+
+fib(4) aparece 2 veces 
+fib(3) aparece 3 veces 
+fib(2) aparece 5 veces
+Cada repetición multiplica el trabajo total, por eso el tiempo crece como 2^n.
+
+10. Analice cómo cambia la complejidad temporal y espacial cuando pasa de la versión recursiva ingenua a la memorizada (ver teoría).
+
+Con memorización guardamos los resultados que ya calculamos. Así, cuando necesitamos fib(4) por segunda vez, solo lo buscamos en el caché. El tiempo baja a O(n) porque cada fib(k) se calcula una sola vez. El espacio sigue siendo O(n) por el caché más la pila.
+
+
+11. Explique por qué la tabulación iterativa en este caso no solo cambia la implementación, sino también la 
+forma de pensar el problema: de arriba hacia abajo vs. de abajo hacia arriba.
+
+La recursiva con memorización piensa "desde arriba": quiero fib(6), entonces necesito fib(5) y fib(4), y así voy bajando. La tabulación piensa "desde abajo": primero calculo fib(0) y fib(1), con eso saco fib(2), luego fib(3), hasta llegar a fib(6).
+
+
+12. Defienda cuál de las tres versiones usaría si el programa debe responder 100,000 consultas de Fibonacci 
+con distintos valores de n en una misma ejecución.
+
+Usaría tabulación con un arreglo. Calculo todos los Fibonacci hasta las 100,000 consultas que me piden una sola vez, y después cada consulta es solo leer del arreglo. Así respondo en O(1) por consulta, sin riesgo de pila y sin recálculos entre consultas.
+
+Ejercicio 3 — Torres de Hanoi: cuando la explosión no es un defecto (30 puntos)
+
+13. Para n = 3, trace a mano la secuencia completa de llamadas y movimientos. Luego explique por qué el 
+movimiento central del disco más grande divide la solución en dos problemas simétricos.
+
+Mover disco 1 de A a C
+
+Mover disco 2 de A a B
+
+Mover disco 1 de C a B
+
+Mover disco 3 de A a C
+
+Mover disco 1 de B a A
+
+Mover disco 2 de B a C
+
+Mover disco 1 de A a C
+
+Antes de mover el disco 3 tenemos que sacar los dos de arriba (discos 1 y 2) al poste auxiliar, y después de moverlo hay que pasarlos al destino. Por eso son dos subproblemas simétricos.
+
+
+14. Escriba la recurrencia M(n) del número mínimo de movimientos y resuélvala hasta llegar a la forma 
+cerrada.
+
+M(1) = 1 es un solo movimiento
+M(n) = 2·M(n-1) + 1
+
+Si voy desarrollando:
+M(2) = 2·1 + 1 = 3
+M(3) = 2·3 + 1 = 7
+M(4) = 2·7 + 1 = 15
+
+Se ve el patrón: M(n) = 2^n - 1
+
+15. Explique por qué Hanoi también tiene crecimiento exponencial, pero por una razón distinta a Fibonacci: 
+aquí no hay recomputación inútil, sino que cada llamada representa trabajo estructuralmente necesario.
+
+En Fibonacci el crecimiento exponencial es por repetir trabajo, es un defecto. En Hanoi es inevitable: cada disco tiene que moverse, y mover n discos requiere mover n-1 dos veces más el disco grande. Es la naturaleza del problema, no una mala implementación.
+
+
+16. Argumente por qué no existe una versión iterativa trivial que mejore la complejidad del problema. Puede 
+cambiar la forma de implementarlo, pero no el número mínimo de movimientos requerido.
+
+No. El número mínimo de movimientos es 2^n - 1, está demostrado. Podemos cambiar cómo lo implementamos, pero los movimientos hay que hacerlos todos. 
+
+17. Diseñe una estrategia iterativa o con pila manual que simule la recursión. No se evalúa por ser más 
+rápida, sino por demostrar que entendiste qué información guarda cada marco de llamada.
+
+En vez de dejar que el sistema maneje la recursión, podemos crear nuestra propia pila y guardar ahí lo que necesita cada llamada: cuántos discos van, de dónde salen, hacia dónde van y el poste auxiliar. También llevamos una especie de "bandera" para saber si ya movimos el disco grande o no. Empezamos metiendo el problema completo en la pila. Luego vamos sacando uno por uno: si toca un solo disco, lo movemos y ya, si son más, primero guardamos el paso de después de mover el grande, luego metemos el subproblema de mover los de arriba. Cuando sacamos el que tenía la bandera, movemos el disco grande y metemos el otro subproblema. Así hacemos lo mismo que la recursión, pero sin desbordar la pila del sistema.
+
+
+18. Responda: ¿qué cambia si el objetivo del programa no es imprimir movimientos, sino únicamente contar 
+cuántos se necesitan? Rediseñe la solución y compare sus costos.
+
+Ya no imprimimos, solo devolvemos el número. El tiempo y espacio son los mismos, pero evitamos la lentitud de la consola. Sigue siendo O(2^n) en tiempo porque igual hay que contar todos los movimientos.
+
+
+19. Por qué Hanoi es un excelente contraejemplo para el estudiante que cree que si una recursión es O(2^n), 
+entonces está mal diseñada.
+
+Porque mucha gente ve O(2^n) y piensa que está mal o que hay que optimizarlo. Pero Hanoi demuestra que algunos problemas sí necesitan ese crecimiento. La clave está en entender si las llamadas repetidas son innecesarias (Fibonacci) o estructuralmente necesarias (Hanoi).
+
+Ejercicio 4 — Mutaciones de código: cambiar la complejidad con cambios 
+mínimos (25 puntos)
+Analice cada fragmento. En todos los casos debe: identificar el costo dominante, proponer un cambio de 
+diseño y justificar exactamente por qué cambia la complejidad.
+Fragmento A:
+La versión original reduce n de uno en uno (O(n)). La exponenciación rápida aprovecha que x^n = (x^(n/2))^2 para pares, dividiendo el problema por la mitad (O(log n)). Se eliminan multiplicaciones redundantes.
+
+Fragmento B:
+Parece lineal pero cada substring(1) copia el arreglo (O(k)) y cada concatenación + copia caracteres. El costo real es O(n²). El costo se redujo a O(n).
+
+Fragmento C:
+Ambas versiones tienen tiempo O(n). La recursiva usa espacio O(n) (pila); la iterativa usa O(1). El cambio vale la pena cuando el arreglo es grande para evitar desbordamiento de pila.
